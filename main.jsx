@@ -144,9 +144,21 @@ function ParkPhotos() {
   </div>;
 }
 
+function Waves() {
+  return <div className="waves" aria-hidden="true">
+    {["#5f8bff","#a28beb","#43c9bd"].map(color =>
+      <svg key={color} viewBox="0 0 200 40" preserveAspectRatio="none">
+        <path fill={color} d="M0 18 Q25 0 50 18 T100 18 T150 18 T200 18 V26 Q175 44 150 26 T100 26 T50 26 T0 26Z"/>
+      </svg>)}
+  </div>;
+}
+
 function Cover() {
   const reduced = useReducedMotion();
   return <section className="wrap cover" aria-labelledby="title">
+    <div className="orbits" aria-hidden="true">
+      {Array.from({length:8},(_,i)=><span key={i} style={{width:(i+1)*12+"%", animationDelay:-i*3+"s"}}/>)}
+    </div>
     <motion.div className="intro" initial={reduced ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, ease }}>
       <div className="caption"><BookOpen size={19}/>Практический конспект <span/> Темы 6–10</div>
@@ -224,12 +236,16 @@ function App() {
     if (target) document.fonts.ready.then(() => target.scrollIntoView({ behavior: "instant" }));
   }, []);
   return <MotionConfig reducedMotion="user">
+    <div className="glow" aria-hidden="true"/>
     <Header/>
     <main>
       <Cover/>
       <div className="wrap layout">
         <Contents/>
-        <div>{chapters.map(chapter => <Chapter key={chapter.id} chapter={chapter}/>)}</div>
+        <div>{chapters.map((chapter,i) => <React.Fragment key={chapter.id}>
+          {i>0 && <Waves/>}
+          <Chapter chapter={chapter}/>
+        </React.Fragment>)}</div>
       </div>
     </main>
     <footer><div className="wrap">
