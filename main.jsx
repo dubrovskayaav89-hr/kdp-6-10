@@ -20,7 +20,8 @@ const entries = chapters.map(chapter => ({
     chapter.title, chapter.label, chapter.intro,
     ...chapter.groups.flatMap(group => [group.title, ...group.items]),
     ...chapter.steps.flatMap(step => [step.title, step.body]),
-    ...chapter.notes, chapter.law
+    ...chapter.notes, chapter.law, chapter.procedure || "", ...chapter.examples,
+    ...chapter.questions.flatMap(({question,answer})=>[question,answer])
   ]
 }));
 
@@ -264,7 +265,7 @@ function Chapter({ chapter }) {
     <p className="intro-text">{intro}</p>
     {["probation","leave"].includes(id) && <Graphic id={id}/>}
     {steps.length > 0 && <>
-      <h3>Как изменить условия по статье 74 Трудового кодекса</h3>
+      <h3>{chapter.procedure}</h3>
       <div className="route">{steps.map((step,i)=>
         <Fold key={step.title} title={step.title} icon={[FileText,FilePenLine,Clock,FileCheck,BriefcaseBusiness][i]}
           caption={["1 · Основание","2 · Новые условия","3 · Обычно за 2 месяца или раньше","Дополнительное соглашение","Предложение вакансий"][i]}>
@@ -279,6 +280,15 @@ function Chapter({ chapter }) {
       const label = note.match(/^.{1,45}?\. /)?.[0] || "";
       return <p key={note}><strong>{label}</strong>{note.slice(label.length)}</p>;
     })}</aside></Fold>}
+    <section className="practice">
+      <h3>Разбор на примерах</h3>
+      {chapter.examples.map(text=><p key={text}>{text}</p>)}
+      <h3>Вопросы к защите</h3>
+      {chapter.questions.map(({question,answer})=><div className="answer" key={question}>
+        <h4>{question}</h4>
+        <p>{answer}</p>
+      </div>)}
+    </section>
     <p className="law"><Scale size={17}/>{law}</p>
   </article>;
 }
