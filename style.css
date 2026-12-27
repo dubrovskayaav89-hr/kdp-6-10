@@ -19,14 +19,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer }
 svg { flex-shrink: 0 }
 .wrap { width: min(90%, 1300px); margin-inline: auto }
 header { background: #fff; position: sticky; top: 0; z-index: 5 }
-.bar, .bar a, button, .logo, .caption, .primary, .input-row, nav a, footer a, footer .wrap, .law {
+.bar, .bar a, button, .caption, .primary, .input-row, nav a, footer a, footer .wrap, .law {
   display: flex;
   align-items: center;
 }
 .bar { height: 86px; gap: 28px; font-size: 15px; font-weight: 500 }
 .bar a, button { gap: 9px; min-height: 42px }
 .brand { margin-right: auto; font: 800 26px var(--heading); letter-spacing: -.055em }
-.logo { width: 39px; height: 39px; background: var(--blue); color: white; border-radius: 12px; justify-content: center }
+.logo { display: block; width: 151px; height: auto }
+.brand span { border-left: 1px solid #cbd5e6; margin-left: 8px; padding-left: 17px; line-height: 1.1 }
 .bar a:hover, button:hover, footer a:hover { color: var(--blue) }
 kbd { border: 1px solid var(--line); background: #f6f8fc; border-radius: 6px; font-size: 12px; color: #546580; padding: 1px 6px }
 .print-button { border: 1px solid #cfdaeb; border-radius: 12px; padding: 0 17px }
@@ -184,7 +185,8 @@ mark { background:#ffe1a1; color:var(--ink) }
  .wrap { width:91% }
  .bar { height:68px; gap:11px }
  .bar .brand { font-size:22px }
- .logo { width:34px; height:34px; border-radius:10px }
+ .logo { width:clamp(112px,32vw,136px) }
+ .brand span { display:none }
  .bar .menu-link,.bar button { min-width:42px; padding:0; justify-content:center; border:0 }
  .menu-link span,.bar button span,kbd { display:none }
  .cover { display:block; padding:35px 5% 120px; border-radius:23px }

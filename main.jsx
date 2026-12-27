@@ -4,10 +4,11 @@ import { MotionConfig, motion, useReducedMotion, useScroll } from "motion/react"
 import {
   ArrowDown, ArrowUp, BookOpen, BriefcaseBusiness,
   CalendarDays, Check, ChevronRight, ClipboardCheck, FilePenLine,
-  Files, FileText, List, Paperclip, Printer, Scale,
+  FileText, List, Paperclip, Printer, Scale,
   Search, UsersRound, X
 } from "lucide-react";
 import chapters from "./chapters.json";
+import logo from "./skazka-logo.svg";
 import "./style.css";
 
 const icons = [ClipboardCheck, FileText, FilePenLine, Scale, UsersRound, CalendarDays, BriefcaseBusiness];
@@ -88,8 +89,9 @@ function Header() {
   const { scrollYProgress } = useScroll();
   return <header>
     <div className="wrap bar">
-      <a className="brand" href="#top" aria-label="Кадровое делопроизводство, в начало">
-        <span className="logo"><Files size={24} strokeWidth={2.1}/></span>КДП
+      <a className="brand" href="#top" aria-label="Сказка. Кадровое делопроизводство, в начало">
+        <img className="logo" src={logo} alt="Сказка" width="151" height="40"/>
+        <span>КДП</span>
       </a>
       <a href="#contents" className="menu-link" aria-label="Содержание"><List size={19}/><span>Содержание</span></a>
       <SearchGuide/>
