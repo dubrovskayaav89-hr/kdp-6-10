@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig, motion, useReducedMotion, useScroll } from "motion/react";
 import {
   ArrowDown, ArrowUp, BookOpen, BriefcaseBusiness,
-  CalendarDays, Check, ChevronRight, ClipboardCheck, FilePenLine,
-  FileText, List, Paperclip, Printer, Scale,
+  CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, FilePenLine,
+  FileText, List, Printer, Scale,
   Search, UsersRound, X
 } from "lucide-react";
 import chapters from "./chapters.json";
@@ -103,25 +103,28 @@ function Header() {
   </header>;
 }
 
-function Folder() {
+import wheel from "./wheel.jpg";
+import horses from "./horses.jpg";
+import trip from "./trip.jpg";
+
+const photos = [[wheel,"Колесо обозрения"],[horses,"Карусель «Лошадки»"],[trip,"Кругосветное путешествие"]];
+
+function ParkPhotos() {
+  const [index,setIndex] = useState(0);
   const reduced = useReducedMotion();
-  return <motion.div className="art" aria-hidden="true"
-    initial={reduced ? false : { y: 28, opacity: 0, rotate: 4 }}
-    animate={{ y: 0, opacity: 1, rotate: 0 }}
-    transition={{ duration: 0.7, ease }}
-    whileHover={reduced ? undefined : "lift"}>
-    <div className="back"/>
-    <motion.div className="spare paper" variants={{ lift: { y: -10, rotate: -4 } }}/>
-    <motion.div className="paper front" initial={reduced ? false : { y: 40 }}
-      animate={{ y: 0 }} variants={{ lift: { y: -18 } }} transition={{ duration: 0.5, ease }}>
-      <div className="paper-top"><FileText size={22}/><div/></div>
-      <div className="paper-title">Трудовой договор</div>
-      <div className="paper-lines"/>
-      <div className="stamp"><Check strokeWidth={3}/></div>
-      <Paperclip className="clip" strokeWidth={1.45}/>
-    </motion.div>
-    <div className="folder"><div className="tab"/><div className="label">КДП</div><div className="grooves"/></div>
-  </motion.div>;
+  const shift = n => setIndex(i => (i+n+photos.length)%photos.length);
+  return <div className="art" role="group" aria-label="Аттракционы парка Сказка">
+    <div className="shots">
+      {photos.map(([src,title],i) => <motion.img key={src} src={src} alt={title}
+        aria-hidden={index!==i} initial={false} animate={{opacity:index===i?1:0}}
+        transition={{duration:reduced?0:0.36}}/>)}
+    </div>
+    <div className="legend">
+      <a href="https://parkskazka.com/" target="_blank" rel="noreferrer" aria-live="polite">{photos[index][1]}</a>
+      <button aria-label="Предыдущее фото" onClick={()=>shift(-1)}><ChevronLeft size={19}/></button>
+      <button aria-label="Следующее фото" onClick={()=>shift(1)}><ChevronRight size={19}/></button>
+    </div>
+  </div>;
 }
 
 function Cover() {
@@ -136,7 +139,7 @@ function Cover() {
         Читать конспект <ArrowDown size={20}/>
       </motion.a>
     </motion.div>
-    <Folder/>
+    <ParkPhotos/>
   </section>;
 }
 
