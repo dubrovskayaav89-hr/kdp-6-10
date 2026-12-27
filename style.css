@@ -315,11 +315,3 @@ mark { background:#ffe1a1; color:var(--ink) }
 .symbol { display:flex; flex:none }
 @media screen { .skeleton::after { content:""; position:absolute; inset:20% 6% 20% 60%; background:linear-gradient(#ffffff48 0 0) left bottom/68% 12% no-repeat,linear-gradient(#ffffff48 0 0) left 76%/100% 12% no-repeat,linear-gradient(#ffffff48 0 0) left top/100% 55% no-repeat; border-radius:14px } }
 
-.practice { color:var(--body) }
-.practice h3,.practice h4 { color:var(--ink); break-after:avoid }
-.practice h4 { font-size:1.08em; line-height:1.35; margin:0 0 8px }
-.practice p+p,.answer+.answer { margin-top:14px }
-@media screen {
- .practice { max-width:75ch; margin-inline:auto }
- .answer { background:#f1f8ff; padding:18px 20px; border-radius:4px 16px 16px 4px; border-left:4px solid #3866d9 }
-}

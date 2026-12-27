@@ -20,8 +20,7 @@ const entries = chapters.map(chapter => ({
     chapter.title, chapter.label, chapter.intro,
     ...chapter.groups.flatMap(group => [group.title, ...group.items]),
     ...chapter.steps.flatMap(step => [step.title, step.body]),
-    ...chapter.notes, chapter.law, chapter.procedure || "", ...chapter.examples,
-    ...chapter.questions.flatMap(({question,answer})=>[question,answer])
+    ...chapter.notes, chapter.law, chapter.procedure || "", ...(chapter.roles || [])
   ]
 }));
 
@@ -219,21 +218,21 @@ function Contents() {
 }
 
 const guides = {
-  probation:[[Clock,"Срок зависит от договора и должности"],[UsersRound,"Исключения при приёме"],[ClipboardCheck,"Задания, сроки и критерии"]],
-  contract:[[MapPin,"Где, кем и с какой даты"],[Banknote,"Оклад, доплаты и страхование"],[SlidersHorizontal,"Режим, характер работы и гарантии"],[CalendarClock,"Бессрочный или срочный"]],
-  civil:[[UsersRound,"Работодатель ↔ работник"],[FileCheck,"Заказчик ↔ исполнитель"]],
-  "part-time":[[Clock,"В свободное от основной работы время"],[UsersRound,"В течение основной смены"]],
-  leave:[[CalendarDays,"Основной, дополнительный и учебный"],[FileText,"Основания и лимиты по категориям"],[CalendarClock,"Утверждение, уведомление и выплата"]],
-  travel:[[FileCheck,"Проверка и оформление"],[Train,"От выезда до возвращения"],[Receipt,"Авансовый отчёт за 3 рабочих дня"]]
+  probation:[Clock,UsersRound,ClipboardCheck],
+  contract:[MapPin,Banknote,SlidersHorizontal,CalendarClock],
+  civil:[UsersRound,FileCheck],
+  "part-time":[Clock,UsersRound],
+  leave:[CalendarDays,FileText,CalendarClock],
+  travel:[FileCheck,Train,Receipt]
 };
-function Fold({title,icon:Icon,caption,children}) {
+function Fold({title,icon:Icon,children}) {
   const [open,setOpen]=useState(true);
   return <section className="fold">
     <button aria-expanded={open} onClick={()=>setOpen(!open)}>
       <motion.span className="symbol" initial={{scale:.75,rotate:-15}}
         whileInView={{scale:1,rotate:0}} viewport={{once:true}} transition={{type:"spring",stiffness:200,damping:12}}>
           <Icon/>
-        </motion.span><span><strong>{title}</strong><small>{caption}</small></span><ChevronRight size={18}/>
+        </motion.span><span><strong>{title}</strong></span><ChevronRight size={18}/>
     </button>
     <div className="detail">{children}</div>
   </section>;
@@ -241,7 +240,7 @@ function Fold({title,icon:Icon,caption,children}) {
 function Graphic({id}) {
   const trial=id==="probation";
   const rows=trial?[
-    ["Общее правило","3 месяца",.5],["Для отдельных руководителей и главных бухгалтеров","6 месяцев",1],
+    ["Общее правило","3 месяца",.5],["Для должностей из перечня ниже","6 месяцев",1],
     ["Договор свыше 2 и до 6 месяцев","2 недели",.08]
   ]:[["Основной отпуск","28 дней",28/31],["Работники с инвалидностью","от 30 дней",30/31],["Работники до 18 лет","31 день",1]];
   return <div className="chart">
@@ -267,28 +266,20 @@ function Chapter({ chapter }) {
     {steps.length > 0 && <>
       <h3>{chapter.procedure}</h3>
       <div className="route">{steps.map((step,i)=>
-        <Fold key={step.title} title={step.title} icon={[FileText,FilePenLine,Clock,FileCheck,BriefcaseBusiness][i]}
-          caption={["1 · Основание","2 · Новые условия","3 · Обычно за 2 месяца или раньше","Дополнительное соглашение","Предложение вакансий"][i]}>
+        <Fold key={step.title} title={`${i+1}. ${step.title}`} icon={[FileText,FilePenLine,Clock,FileCheck,BriefcaseBusiness][i]}>
           <p>{step.body}</p>
         </Fold>)}</div>
     </>}
     <div className={"tiles "+id}>{groups.map((group,i)=>
-      <Fold key={group.title} title={group.title} icon={guides[id][i][0]} caption={guides[id][i][1]}>
-        <ul>{group.items.map(line => <li key={line}>{line}</li>)}</ul>
+      <Fold key={group.title} title={group.title} icon={guides[id][i]}>
+        <ul>{group.items.map((line,j) => <li key={line}>{line}
+          {chapter.roles && i===0 && j===1 && <ul>{chapter.roles.map(role=><li key={role}>{role}</li>)}</ul>}
+        </li>)}</ul>
       </Fold>)}</div>
-    {notes.length > 0 && <Fold title="Примеры и пояснения" icon={BookOpen} caption={notes[0].split(".")[0].length<64?notes[0].split(".")[0]:"Дополнительные условия"}><aside>{notes.map(note => {
+    {notes.length > 0 && <aside>{notes.map(note => {
       const label = note.match(/^.{1,45}?\. /)?.[0] || "";
       return <p key={note}><strong>{label}</strong>{note.slice(label.length)}</p>;
-    })}</aside></Fold>}
-    <section className="practice">
-      <h3>Разбор на примерах</h3>
-      {chapter.examples.map(text=><p key={text}>{text}</p>)}
-      <h3>Вопросы к защите</h3>
-      {chapter.questions.map(({question,answer})=><div className="answer" key={question}>
-        <h4>{question}</h4>
-        <p>{answer}</p>
-      </div>)}
-    </section>
+    })}</aside>}
     <p className="law"><Scale size={17}/>{law}</p>
   </article>;
 }
