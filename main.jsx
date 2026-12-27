@@ -103,9 +103,26 @@ function Header() {
   </header>;
 }
 
+import ride10 from "./ride10.jpg";
+import ride16 from "./ride16.jpg";
+import ride0 from "./ride0.jpg";
+import ride22 from "./ride22.jpg";
+import ride19 from "./ride19.jpg";
+import ride5 from "./ride5.jpg";
+import ride7 from "./ride7.jpg";
 import wheel from "./wheel.jpg";
 import horses from "./horses.jpg";
 import trip from "./trip.jpg";
+
+const scenery = {
+  "probation": ride10,
+  "contract": ride16,
+  "changes": ride0,
+  "civil": ride22,
+  "part-time": ride19,
+  "leave": ride5,
+  "travel": ride7,
+};
 
 const photos = [[wheel,"Колесо обозрения"],[horses,"Карусель «Лошадки»"],[trip,"Кругосветное путешествие"]];
 
@@ -177,8 +194,11 @@ function Chapter({ chapter }) {
   const { id, topic, title, intro, groups, steps, notes, law } = chapter;
   const compare = id === "civil" || id === "part-time";
   return <article id={id} tabIndex={-1}>
-    <div className="topic">{topic}</div>
-    <h2>{title}</h2>
+    <div className="chapter-cover">
+      <img src={scenery[id]} loading="lazy" alt=""/>
+      <div className="topic">{topic}</div>
+      <h2>{title}</h2>
+    </div>
     <p className="intro-text">{intro}</p>
     {steps.length > 0 && <>
       <h3>Как изменить условия по статье 74 Трудового кодекса</h3>

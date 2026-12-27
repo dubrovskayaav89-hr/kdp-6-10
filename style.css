@@ -183,3 +183,31 @@ mark { background:#ffe1a1; color:var(--ink) }
  .intro-text,.intro p { font-size:12pt }
  li,aside { break-inside:avoid }
 }
+
+@media screen {
+  .chapter-cover {
+    position:relative; isolation:isolate; overflow:hidden; border-radius:22px;
+    background:#112a56; color:white; padding:clamp(22px,4%,38px);
+    min-height:240px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .chapter-cover img, .chapter-cover::before {
+    position:absolute; inset:0 0 0 auto; width:68%; height:100%;
+    object-fit:cover; z-index:-2;
+  }
+  .chapter-cover::before {
+    content:""; z-index:-1;
+    background:linear-gradient(90deg,#112a56,#112a56eb 22%,#112a56bf 43%,transparent 76%);
+  }
+  .chapter-cover .topic { color:#e1ebff }
+  .chapter-cover h2 { max-width:62%; font-size:clamp(25px,2.55vw,39px); overflow-wrap:anywhere }
+}
+@media screen and (max-width:1000px) {
+  .chapter-cover { min-height:285px; justify-content:flex-end; padding:20px }
+  .chapter-cover img,.chapter-cover::before { width:100% }
+  .chapter-cover::before { background:linear-gradient(0deg,#112a56 0%,#112a56ee 32%,#112a56cc 48%,transparent 79%) }
+  .chapter-cover h2 { max-width:100%; font-size:clamp(21px,5.8vw,30px) }
+}
+@media screen and (max-width:390px) {
+  .chapter-cover { padding:16px; min-height:315px }
+}
+@media print { .chapter-cover img { display:none } }
