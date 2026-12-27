@@ -20,7 +20,7 @@ const entries = chapters.map(chapter => ({
     chapter.title, chapter.label, chapter.intro,
     ...chapter.groups.flatMap(group => [group.title, ...group.items]),
     ...chapter.steps.flatMap(step => [step.title, step.body]),
-    ...chapter.notes, chapter.law, chapter.procedure || "", ...(chapter.roles || [])
+    ...chapter.notes, chapter.law, chapter.procedure || ""
   ]
 }));
 
@@ -240,7 +240,7 @@ function Fold({title,icon:Icon,children}) {
 function Graphic({id}) {
   const trial=id==="probation";
   const rows=trial?[
-    ["Общее правило","3 месяца",.5],["Для должностей из перечня ниже","6 месяцев",1],
+    ["Общее правило","3 месяца",.5],["Руководители организаций и главные бухгалтеры, их заместители, руководители обособленных подразделений","До 6 месяцев",1],
     ["Договор свыше 2 и до 6 месяцев","2 недели",.08]
   ]:[["Основной отпуск","28 дней",28/31],["Работники с инвалидностью","от 30 дней",30/31],["Работники до 18 лет","31 день",1]];
   return <div className="chart">
@@ -272,8 +272,7 @@ function Chapter({ chapter }) {
     </>}
     <div className={"tiles "+id}>{groups.map((group,i)=>
       <Fold key={group.title} title={group.title} icon={guides[id][i]}>
-        <ul>{group.items.map((line,j) => <li key={line}>{line}
-          {chapter.roles && i===0 && j===1 && <ul>{chapter.roles.map(role=><li key={role}>{role}</li>)}</ul>}
+        <ul>{group.items.map(line => <li key={line}>{line}
         </li>)}</ul>
       </Fold>)}</div>
     {notes.length > 0 && <aside>{notes.map(note => {
