@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig, motion, useReducedMotion, useScroll } from "motion/react";
 import {
-  ArrowDown, ArrowUp, BookOpen, BriefcaseBusiness,
+  Pause, Play, Clock, Banknote, MapPin, CalendarClock, SlidersHorizontal, FileCheck, Train, Receipt, ArrowDown, ArrowUp, BookOpen, BriefcaseBusiness,
   CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, FilePenLine,
   FileText, List, Printer, Scale,
   Search, UsersRound, X
@@ -52,7 +52,12 @@ function SearchGuide() {
     if (!hit) return [];
     const position = normalize(hit).indexOf(word);
     return (
-      <a key={chapter.id} href={"#" + chapter.id} onClick={() => dialog.current.close()}>
+      <a key={chapter.id} href={"#" + chapter.id} onClick={() => {
+        dialog.current.close();
+        if(word) document.getElementById(chapter.id).querySelectorAll(".fold").forEach(el=>{
+          if(normalize(el.textContent).includes(word) && el.firstElementChild.ariaExpanded==="false") el.firstElementChild.click();
+        });
+      }}>
         <div>
           <strong>{chapter.title}</strong>
           {word && hit !== chapter.title && hit !== chapter.label &&
@@ -129,15 +134,25 @@ const photos = [[wheel,"Колесо обозрения"],[horses,"Карусе�
 function ParkPhotos() {
   const [index,setIndex] = useState(0);
   const reduced = useReducedMotion();
+  const [paused,setPaused] = useState(null);
+  const stopped = paused ?? reduced;
+  useEffect(()=>{
+    if(stopped) return;
+    const timer=setTimeout(()=>setIndex(i=>(i+1)%photos.length),5000);
+    return ()=>clearTimeout(timer);
+  },[index,stopped]);
   const shift = n => setIndex(i => (i+n+photos.length)%photos.length);
   return <div className="art" role="group" aria-label="Аттракционы парка Сказка">
     <div className="shots">
       {photos.map(([src,title],i) => <motion.img key={src} src={src} alt={title}
         aria-hidden={index!==i} initial={false} animate={{opacity:index===i?1:0}}
-        transition={{duration:reduced?0:0.36}}/>)}
+        transition={{duration:reduced?0:1.15}}/>)}
     </div>
     <div className="legend">
-      <a href="https://parkskazka.com/" target="_blank" rel="noreferrer" aria-live="polite">{photos[index][1]}</a>
+      <a href="https://parkskazka.com/" target="_blank" rel="noreferrer" aria-live={stopped?"polite":"off"}>{photos[index][1]}</a>
+      <button aria-label={stopped?"Запустить смену фото":"Приостановить смену фото"} onClick={()=>setPaused(!stopped)}>
+        {stopped?<Play size={16}/>:<Pause size={16}/>}
+      </button>
       <button aria-label="Предыдущее фото" onClick={()=>shift(-1)}><ChevronLeft size={19}/></button>
       <button aria-label="Следующее фото" onClick={()=>shift(1)}><ChevronRight size={19}/></button>
     </div>
@@ -202,30 +217,68 @@ function Contents() {
   </nav>;
 }
 
+const guides = {
+  probation:[[Clock,"Срок зависит от договора и должности"],[UsersRound,"Исключения при приёме"],[ClipboardCheck,"Задания, сроки и критерии"]],
+  contract:[[MapPin,"Где, кем и с какой даты"],[Banknote,"Оклад, доплаты и страхование"],[SlidersHorizontal,"Режим, характер работы и гарантии"],[CalendarClock,"Бессрочный или срочный"]],
+  civil:[[UsersRound,"Работодатель ↔ работник"],[FileCheck,"Заказчик ↔ исполнитель"]],
+  "part-time":[[Clock,"В свободное от основной работы время"],[UsersRound,"В течение основной смены"]],
+  leave:[[CalendarDays,"Основной, дополнительный и учебный"],[FileText,"Основания и лимиты по категориям"],[CalendarClock,"Утверждение, уведомление и выплата"]],
+  travel:[[FileCheck,"Проверка и оформление"],[Train,"От выезда до возвращения"],[Receipt,"Авансовый отчёт за 3 рабочих дня"]]
+};
+function Fold({title,icon:Icon,caption,children}) {
+  const [open,setOpen]=useState(false);
+  return <section className="fold">
+    <button aria-expanded={open} onClick={()=>setOpen(!open)}>
+      <motion.span className="symbol" initial={{scale:.75,rotate:-15}}
+        whileInView={{scale:1,rotate:0}} viewport={{once:true}} transition={{type:"spring",stiffness:200,damping:12}}>
+          <Icon/>
+        </motion.span><span><strong>{title}</strong><small>{caption}</small></span><ChevronRight size={18}/>
+    </button>
+    <div className="detail">{children}</div>
+  </section>;
+}
+function Graphic({id}) {
+  const trial=id==="probation";
+  const rows=trial?[
+    ["Общее правило","3 месяца",.5],["Для отдельных руководителей и главных бухгалтеров","6 месяцев",1],
+    ["Договор свыше 2 и до 6 месяцев","2 недели",.08]
+  ]:[["Основной отпуск","28 дней",28/31],["Работники с инвалидностью","от 30 дней",30/31],["Работники до 18 лет","31 день",1]];
+  return <div className="chart">
+    <strong>{trial?"Максимальный срок испытания":"Ежегодный основной отпуск в календарных днях"}</strong>
+    {rows.map(([label,value,ratio])=><div key={label}>{label}<b>{value}</b>
+      <span><motion.i initial={{scaleX:0}} whileInView={{scaleX:ratio}} viewport={{once:true}} transition={{duration:.8,ease}}/></span>
+    </div>)}
+  </div>;
+}
 function Chapter({ chapter }) {
+  const [loaded,setLoaded]=useState(false);
   const { id, topic, title, intro, groups, steps, notes, law } = chapter;
-  const compare = id === "civil" || id === "part-time";
+
   return <article id={id} tabIndex={-1}>
     <div className="chapter-cover">
-      <img src={scenery[id]} loading="lazy" alt=""/>
+      {!loaded && <div className="skeleton" aria-hidden="true"/>}
+      <img src={scenery[id]} loading="lazy" alt="" onLoad={()=>setLoaded(true)} onError={()=>setLoaded(true)}/>
       <div className="topic">{topic}</div>
       <h2>{title}</h2>
     </div>
     <p className="intro-text">{intro}</p>
+    {["probation","leave"].includes(id) && <Graphic id={id}/>}
     {steps.length > 0 && <>
       <h3>Как изменить условия по статье 74 Трудового кодекса</h3>
-      <ol>{steps.map(step => <li key={step.title}><strong>{step.title}</strong><p>{step.body}</p></li>)}</ol>
+      <div className="route">{steps.map((step,i)=>
+        <Fold key={step.title} title={step.title} icon={[FileText,FilePenLine,Clock,FileCheck,BriefcaseBusiness][i]}
+          caption={["1 · Основание","2 · Новые условия","3 · Обычно за 2 месяца или раньше","Дополнительное соглашение","Предложение вакансий"][i]}>
+          <p>{step.body}</p>
+        </Fold>)}</div>
     </>}
-    <div className={compare ? "compare" : ""}>
-      {groups.map(group => <section key={group.title}>
-        <h3>{group.title}</h3>
+    <div className={"tiles "+id}>{groups.map((group,i)=>
+      <Fold key={group.title} title={group.title} icon={guides[id][i][0]} caption={guides[id][i][1]}>
         <ul>{group.items.map(line => <li key={line}>{line}</li>)}</ul>
-      </section>)}
-    </div>
-    {notes.length > 0 && <aside>{notes.map(note => {
+      </Fold>)}</div>
+    {notes.length > 0 && <Fold title="Примеры и пояснения" icon={BookOpen} caption={notes[0].split(".")[0].length<64?notes[0].split(".")[0]:"Дополнительные условия"}><aside>{notes.map(note => {
       const label = note.match(/^.{1,45}?\. /)?.[0] || "";
       return <p key={note}><strong>{label}</strong>{note.slice(label.length)}</p>;
-    })}</aside>}
+    })}</aside></Fold>}
     <p className="law"><Scale size={17}/>{law}</p>
   </article>;
 }
