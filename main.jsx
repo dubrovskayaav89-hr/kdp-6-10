@@ -226,7 +226,7 @@ const guides = {
   travel:[[FileCheck,"Проверка и оформление"],[Train,"От выезда до возвращения"],[Receipt,"Авансовый отчёт за 3 рабочих дня"]]
 };
 function Fold({title,icon:Icon,caption,children}) {
-  const [open,setOpen]=useState(false);
+  const [open,setOpen]=useState(true);
   return <section className="fold">
     <button aria-expanded={open} onClick={()=>setOpen(!open)}>
       <motion.span className="symbol" initial={{scale:.75,rotate:-15}}
